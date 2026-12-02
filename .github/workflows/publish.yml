@@ -27,6 +27,7 @@ jobs:
           cat course/course.zip.* > "$RUNNER_TEMP/course.zip"
           echo "29215d067a685db3b3fac0ef92aa29fd8c332b6927bc65696d61e18f20fd3eaf  $RUNNER_TEMP/course.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/course.zip" -d public
+          cp -a site/. public/
           test -s public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
