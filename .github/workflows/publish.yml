@@ -1,0 +1,36 @@
+name: Publish Xiaoya English
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Assemble and verify course files
+        run: |
+          cat course/course.zip.* > "$RUNNER_TEMP/course.zip"
+          echo "29215d067a685db3b3fac0ef92aa29fd8c332b6927bc65696d61e18f20fd3eaf  $RUNNER_TEMP/course.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/course.zip" -d public
+          test -s public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Publish the learning site
+        id: deployment
+        uses: actions/deploy-pages@v5
