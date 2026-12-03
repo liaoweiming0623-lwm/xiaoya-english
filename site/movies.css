@@ -35,3 +35,5 @@
 @media(max-width:520px){.film-door{gap:9px;padding:0 10px 0 0;min-height:72px}.film-door small{font-size:12px}.film-door .film-frame{width:27%}.film-tools{gap:5px}.film-tools button{padding:8px;font-size:14px}.film-caption{min-height:132px}.film-room .btn-row{gap:10px}.film-screen{margin-inline:-7px}}
 @media(prefers-reduced-motion:reduce){.film-set{transition:none}}
 .film-item:not(:empty){display:grid;place-items:center;color:#172742;background:#ffda74;border:5px solid #cf5439;border-radius:23%;font:bold 6cqw/1 sans-serif;box-sizing:border-box;aspect-ratio:1.4}
+
+.film-stage{display:block;width:100%;height:auto;background:#263957}

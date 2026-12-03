@@ -1,3 +1,4 @@
+import {reelPlayer} from './director.js';
 import {MOVIES} from './movie-data.js';
 import {BOOK_LESSONS} from './teacher-book.js';
 
@@ -5,6 +6,7 @@ const filmSet=n=>((n-1)%2*100)+'% '+Math.floor((n-1)/2)*25+'%';
 const filmItem=p=>(p%5*25)+'% '+Math.floor(p/5)*25+'%';
 const filmFace=(actor,pose)=>pose*100/3+'% '+Number(actor[0])*100/3+'%';
 function filmFrame(m,cover){
+ if(!cover)return '<canvas width="960" height="540" class="film-frame film-stage" aria-label="课文情景动画"></canvas>';
  const prop=cover?[0,4,7,9,12,15,16,2,20,24][m.id-1]:m.lines[0].prop;
  return '<div class="film-frame" aria-hidden="true"><div class="film-set" style="background-position:'+filmSet(m.id)+'"></div>'+
  m.cast.map((a,i)=>'<div class="film-kid k'+i+'" style="background-position:'+filmFace(a,cover?(i?3:2):0)+'"></div>').join('')+
@@ -17,7 +19,7 @@ export function movieEntry(id){
 export function moviePage(parts){
  if(parts[0]!=='movies')return null;
  const m=MOVIES[Number(parts[1])-1];
- if(!m)return '<h1>课文动画片</h1><p>选一集，点播放，就能从头看到尾。故事根据各单元 A 部分改编，配有英文语音和中英字幕。</p><div class="film-grid">'+MOVIES.map(x=>'<button data-go="movies/'+x.id+'">'+filmFrame(x,true)+'<span>第 '+x.id+' 集 · '+Math.round(x.duration)+' 秒</span><b>'+x.title+' <i>▶</i></b></button>').join('')+'</div>';
+ if(!m)return '<h1>课文动画片</h1><p>跟东东逛校园，坐上动物园的小巴，再去球场试一球。选一集，点播放吧！故事根据各单元 A 部分改编，配有英文语音和中英字幕。</p><div class="film-grid">'+MOVIES.map(x=>'<button data-go="movies/'+x.id+'"><canvas class="film-frame film-stage" width="960" height="540" aria-hidden="true" data-poster="'+x.id+'"></canvas>'+'<span>第 '+x.id+' 集 · '+Math.round(x.duration)+' 秒</span><b>'+x.title+' <i>▶</i></b></button>').join('')+'</div>';
  const next=MOVIES[m.id],book=BOOK_LESSONS[m.id][0];
  return '<section class="film-room"><button class="back" data-go="movies">‹ 全部动画片</button><h1>'+m.title+'</h1><p>第 '+m.id+' 集 · 课文故事改编 · 英语合成配音</p>'+
  '<div class="film-screen">'+filmFrame(m,false)+'<div class="film-caption"><small></small><strong lang="en"></strong><div></div></div>'+
@@ -29,57 +31,34 @@ let filmCleanup;
 export function stopMovie(){filmCleanup?.();filmCleanup=null;}
 export function mountMovie(id,cancelVoice){
  const m=MOVIES[Number(id)-1],root=document.querySelector('.film-screen');
- if(!m||!root)return;
- const q=s=>root.querySelector(s),audio=q('audio'),kids=[q('.k0'),q('.k1')],item=q('.film-item'),set=q('.film-set'),status=q('[role=status]');
+ if(!m){
+  for(const canvas of document.querySelectorAll('[data-poster]')){
+   const film=MOVIES[Number(canvas.dataset.poster)-1],j=[0,4,8,4,0,8,5,2,3,0][film.id-1];
+   const line=film.lines[j],span=(film.lines[j+1]?.at||film.duration)-line.at;
+   const paint=reelPlayer(canvas,film,()=>paint(j,line.at+.46*span,span,false),()=>canvas.replaceWith(film.title));
+  }
+  return;
+ }
+ if(!root)return;
+ const q=s=>root.querySelector(s),audio=q('audio'),status=q('[role=status]');
  const btn=k=>q('[data-film="'+k+'"]');
  let frame=0,index=-1,alive=true;
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const canvas=q('canvas'),ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';ctx.font='32px sans-serif';ctx.textAlign='center';ctx.fillText('正在准备动画画面…',480,270);
+ const paint=reelPlayer(canvas,m,()=>{if(alive)draw()},()=>{status.textContent='动画画面加载失败，请刷新页面再试。'});
  function draw(){
   const t=audio.currentTime;
   let j=m.lines.length-1;
   while(j>0&&m.lines[j].at>t)j--;
-  const l=m.lines[j],p=l.prop,dt=Math.max(0,t-l.at),span=(m.lines[j+1]?.at||m.duration)-l.at;
-  const u=Math.min(1,dt/span),arc=Math.sin(Math.PI*u),talk=l.mouth[Math.floor(dt*10)]==='1'&&t>=l.at;
+  const l=m.lines[j];
   if(j!==index){
    index=j;
    q('.film-caption small').textContent=l.actor.slice(1)+'   ·   '+(j+1)+' / '+m.lines.length;
    q('.film-caption strong').textContent=l.en;
    q('.film-caption div').textContent=l.zh;
-   item.style.backgroundPosition=filmItem(p);
-   item.textContent=p===4?(j===1?'7:00':j>=4?'7:30':''):'';
-   const place=({2:8,3:3,5:9,22:2})[p]||(m.id===10&&p===12?5:m.id);
-   set.style.backgroundPosition=filmSet(place);
-   set.style.transform=reduced?'none':'scale(1.09) translateX('+(l.side?-2:2)+'%)';
   }
-  kids.forEach((el,i)=>{
-   const active=l.side===i,a=active?l.actor:m.id===2&&j>=4&&!i?'3妈妈':m.cast[i];
-   const wave=(j===m.lines.length-1||/Welcome|Goodbye|Bye|Well done/.test(l.en));
-   const pose=active?(wave&&u>.6?3:talk?(/Look|This|That|Here|those|these|try/.test(l.en)&&u<.6?2:1):0):0;
-   el.style.backgroundPosition=filmFace(a,pose);
-   const jump=m.id===5&&j===0&&!i?27*arc:active?2*Math.abs(Math.sin(dt*5)):0;
-   const enter=m.id===7&&i&&j<=3?(j<3?120:120*Math.max(0,1-u*3)):0;
-   el.style.transform='translate('+enter+'%,'+(reduced?0:-jump)+'%) scaleX('+(i?-1:1)+') scale('+(active?1:.92)+')';
-  });
-  let x=0,y=3*Math.sin(t*3),r=3*Math.sin(t*2),z=1;
-  if(p===12){
-   x=35*Math.sin(t*2);y=45-95*Math.abs(Math.sin(t*3));r=t*100;
-   if(m.id===5){
-    x=j<2?-45:j===2?-45+90*u:j<8?45:j===8?45-90*u:-45;
-    y=75-38*Math.abs(Math.sin(t*5));
-    if(j===4||j===9){x*=1-u;y=65-140*arc;z=1-.55*u}
-    if(j===2||j===8)y=65-48*arc;
-   }
-  }
-  if(p===14||p===15){x=23*Math.sin(t*2);y=-18+15*Math.cos(t*3);r=x*.65}
-  if(p===16){x=j<5?-19:j===5?-19+42*u:23}
-  if(p===4&&j===4)r=10*Math.sin(t*25);
-  if(m.id===1&&p===1){x=56;y=-35;z=.68}
-  if(m.id===4&&j===4){z=.3+.8*Math.min(1,u*3);x=38*(1-u)}
-  if(m.id===7&&p===17&&j===7){z=1-.35*u;y=40*u}
-  if(m.id===9&&j>0&&m.lines[j-1].prop!==p){x=52*Math.max(0,1-u*3);z=.7+.3*Math.min(1,u*3)}
-  if(p===18||p===19){x=24-22*arc;y=16-30*arc}
-  if(p>=8&&p<=11){y=-12*Math.abs(Math.sin(t*4));z=.85+.15*arc}
-  if(!reduced)item.style.transform='translate('+x+'%,'+y+'%) rotate('+r+'deg) scale('+z+')';
+  paint(j,t,(m.lines[j+1]?.at||m.duration)-l.at,reduced);
  }
  function sync(){
   cancelAnimationFrame(frame);
