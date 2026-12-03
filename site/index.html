@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#267451">
+  <meta name="description" content="小芽英语：面向四年级孩子的单词、听写、句型语法、阅读与自主测验。">
+  <title>小芽英语 · 四年级上册</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./adventure.css">
+  <link rel="stylesheet" href="./discovery.css">
+  <link rel="stylesheet" href="./trail.css">
+  <link rel="stylesheet" href="./role.css">
+  <link rel="stylesheet" href="./teacher.css">
+  <link rel="stylesheet" href="./challenge.css">
+  <link rel="stylesheet" href="./campus-stage-art.css">
+  <link rel="stylesheet" href="./unit-challenge-art.css">
+  <link rel="stylesheet" href="./movies.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到学习内容</a>
+  <div id="app"><main id="loading-note" style="max-width:32rem;margin:14vh auto;padding:1.4rem;font:1.05rem/1.8 system-ui,sans-serif;color:#285239"><strong>小芽英语</strong><p>正在打开学习内容…</p><div id="loading-help" hidden><p>这次打开得有点慢。可以检查网络后重新载入，学习记录保存在这个浏览器里。</p><button type="button" onclick="location.reload()">重新载入</button></div><noscript>请在浏览器中启用 JavaScript 后重新打开学习页。</noscript></main></div>
+  <script>setTimeout(function(){var help=document.querySelector('#loading-help');if(help)help.hidden=false;},8000);</script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
