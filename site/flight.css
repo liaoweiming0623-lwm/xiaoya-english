@@ -1,0 +1,35 @@
+.sky-door{display:flex;align-items:center;gap:15px;width:100%;text-align:left;border:2px solid #9fd9ed;border-radius:20px;padding:15px 19px;background:linear-gradient(120deg,#e2faff,#fff5d2);color:#153b58;margin:14px 0;cursor:pointer}
+.sky-door span:first-child{font-size:40px}.sky-door b{display:block;font-size:20px}.sky-door small{font-size:14px}.sky-door strong{margin-left:auto;font-size:30px}
+.sky-game{max-width:850px;margin:auto;color:#173a53}.sky-options,.sky-score,.sky-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sky-options{justify-content:space-between;margin:14px 0}
+.sky-game button:not(.back),.sky-game select{border:1px solid #b1d0dc;border-radius:15px;background:white;color:#174662;font-weight:700;min-height:46px;padding:9px 15px;font-size:16px;cursor:pointer}
+.sky-game button.sky-main{background:#126248;color:white;box-shadow:0 4px #073e30;border-color:#126248;font-size:19px}
+.sky-panel{background:white;border:1px solid #bedae5;border-radius:23px;box-shadow:0 8px 26px #22476514;overflow:hidden}
+.sky-score{padding:13px 18px;flex-wrap:nowrap}.sky-score strong{font-size:22px}.sky-score progress{flex:1;width:0;height:20px;accent-color:#12916e}
+.sky-scene{height:clamp(240px,40vw,382px);position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 86% 17%,#fff8ac 0 6%,#fff8ac44 6.3% 9%,transparent 9.4%),linear-gradient(#54b7eb,#b2effc 70%,#ffedb8)}
+.sky-scene i{position:absolute;top:24%;left:-16%;width:114px;height:29px;border-radius:40px;background:#ffffffb8;animation:skyCloud 20s linear infinite}
+.sky-scene i:before,.sky-scene i:after{content:'';position:absolute;background:#fff;border-radius:50%;width:52px;height:52px;left:15px;bottom:0}
+.sky-scene i:after{left:51px;width:39px;height:39px}
+.sky-scene i:nth-child(2){top:42%;animation-delay:-13s;opacity:.72}.sky-scene i:nth-child(3){top:73%;animation-delay:-5s}
+.sky-hills,.sky-hills:after{position:absolute;inset:auto 0 0;height:31%;background:#6db9b6;clip-path:polygon(0 40%,12% 4%,28% 65%,45% 27%,58% 66%,76% 5%,89% 52%,100% 24%,100% 100%,0 100%)}
+.sky-hills:after{content:'';height:59%;background:#328d80;clip-path:none;box-shadow:0 -5px #b9df77}
+.sky-fly{position:absolute;inset:0;display:grid;place-items:center;animation:skyArrive .62s ease-out both}
+.sky-fly svg{width:min(97%,590px);height:95%;filter:drop-shadow(0 9px 4px #14446333);animation:skyBob 2.4s ease-in-out infinite}
+.sky-prop{transform-origin:543px 163px;animation:skySpin .12s linear infinite}.sky-pilot{animation:skyNod 2s ease-in-out infinite}
+.sky-scene.hit .sky-fly{animation:skyFall 1.24s ease-in both}.sky-scene.away .sky-fly{animation:skyAway 1.14s ease-in both}
+.sky-bonus{display:none;position:absolute;inset:24% 0 auto;text-align:center;font:bold clamp(46px,8vw,80px) Arial;color:#ffe561;text-shadow:0 4px #804023;-webkit-text-stroke:1px #864714}
+.hit .sky-bonus{display:block;animation:skyPrize 1.35s both}
+.sky-win{text-align:center;border-radius:25px;padding:20px;background:#fff9d7;color:#214661;font-size:32px;font-weight:bold;box-shadow:0 6px #edb638}.sky-win small{font-size:19px}
+.sky-status{text-align:center;min-height:54px;padding:15px 12px 4px;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.sky-actions{justify-content:center;padding:8px 10px 21px;min-height:72px}.sky-game .sky-mode{margin:16px 0}.sky-game details{line-height:1.8}.sky-game summary{cursor:pointer}.sky-review button{margin:4px}
+.sky-panel:has(.listening) .sky-status{color:#087351}.sky-scene.listening{box-shadow:inset 0 0 0 5px #0d9173}
+@keyframes skyCloud{from{left:105%}to{left:-150px}}
+@keyframes skyArrive{from{transform:translateX(-105%) rotate(-7deg)}}
+@keyframes skyBob{50%{transform:translateY(-6px) rotate(1deg)}}
+@keyframes skyNod{50%{transform:translateY(4px)}}
+@keyframes skySpin{50%{transform:scaleY(.08)}}
+@keyframes skyFall{18%{transform:translateY(-5%) rotate(-9deg)}50%{transform:translate(6%,9%) rotate(34deg)}100%{transform:translate(21%,130%) rotate(82deg) scale(.62)}}
+@keyframes skyAway{to{transform:translate(115%,-34%) scale(.48) rotate(-15deg)}}
+@keyframes skyPrize{0%,24%{opacity:0;transform:scale(.6)}52%{opacity:1;transform:scale(1.18)}100%{transform:translateY(-18px)}}
+@media(max-width:510px){.sky-game button:not(.back),.sky-game select{padding:9px 10px}.sky-actions .sky-main{width:100%;margin-bottom:4px}.sky-scene{height:228px}.sky-door{gap:9px;padding:12px}.sky-door small{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.sky-scene *{animation:none!important}.sky-scene.hit .sky-fly,.sky-scene.away .sky-fly{opacity:0}}
+@media(max-width:510px){.sky-game>p{font-size:14px;line-height:1.55}.sky-options{margin:8px 0}.sky-scene{height:clamp(162px,25vh,210px)}.sky-actions{padding-bottom:13px}.sky-game .sky-options button,.sky-game select{font-size:14px;padding-inline:7px}.sky-status{padding-top:10px;min-height:42px}}

@@ -2,6 +2,7 @@ import {BOOK,UNITS,ALL_WORDS,REVIEWS} from './data.js';
 import {AUDIO_CLIPS} from './audio.js';
 import {createAdventure} from './adventure.js';
 import {createClassroom} from './teacher.js';
+import {flightPage,flightEntry,stopFlight,mountFlight} from './flight.js';
 import {moviePage,movieEntry,stopMovie,mountMovie} from './movies.js';
 import {animationEntry,createAnimationChallenge} from './challenge.js';
 import {teachingRoute} from './teacher-state.js';
@@ -116,7 +117,7 @@ function go(target){
 }
 window.addEventListener('hashchange',()=>{classroom?.stop();roleStage?.stop();adventure?.stop();cancelSpeech();route=currentLearningRoute();if(route==='quiz'&&!session)route='practice';render();window.scrollTo(0,0);document.querySelector('#main')?.focus({preventScroll:true});});
 const navs=[['home','home','课文学习路线'],['units','book','单元学习'],['movies','film','看动画片'],['challenge','garden','动画挑战'],['practice','headphones','专项练习'],['mistakes','mistake','我的错题'],['report','report','学习报告']];
-const sectionKey=()=>route.split('/')[0]==='movies'?'movies':['home','overview','trail','walk','role','class','book-extra'].includes(route.split('/')[0])?'home':['adventure','discover','memory','dialogue','drills','drill','rest','challenge'].includes(route.split('/')[0])?'challenge':route.startsWith('unit')||route.startsWith('learn')?'units':['quiz','result'].includes(route)?'practice':route;
+const sectionKey=()=>route.split('/')[0]==='movies'?'movies':['home','overview','trail','walk','role','class','book-extra'].includes(route.split('/')[0])?'home':['flight','adventure','discover','memory','dialogue','drills','drill','rest','challenge'].includes(route.split('/')[0])?'challenge':route.startsWith('unit')||route.startsWith('learn')?'units':['quiz','result'].includes(route)?'practice':route;
 function shell(content){
   const key=sectionKey();
   const due=dueMistakes(state).length;
@@ -295,13 +296,13 @@ function settingsPage(){
     '<div class="settings-grid"><div><section class="panel"><h2>孩子的学习节奏</h2><form id="profile-form"><label class="field">学习昵称<input name="name" maxlength="16" required value="'+esc(state.profile.name)+'" placeholder="给孩子取个学习昵称"></label><div class="form-row"><label class="field">每日目标<select name="dailyGoal">'+[10,15,20].map(n=>'<option value="'+n+'" '+(state.profile.dailyGoal===n?'selected':'')+'>'+n+' 分钟</option>').join('')+'</select></label><label class="field">英语朗读速度<select name="speechRate">'+[[0.65,'慢一点'],[0.85,'适中'],[1,'正常']].map(([v,t])=>'<option value="'+v+'" '+(state.profile.speechRate===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div><label class="field">备用系统语音<select id="voice-select" name="voiceURI">'+voiceOptions()+'</select></label><label class="check-field"><input type="checkbox" name="autoSpeak" '+(state.profile.autoSpeak?'checked':'')+'>听力与听写进入下一题时自动朗读</label><div class="btn-row"><button class="btn" type="submit">保存设置</button>'+btn(icon('sound')+'试听英文','voice-test','secondary')+'</div></form><div class="notice">已内置单词、例句、阅读、拼读分音和情景对话音频，当前英语内容可直接播放，不依赖设备安装英文语音。这些发音并非教材原版录音；语音识别只在手动点按说话后开启，可能由浏览器联网处理；应用不保存录音，不提供口音评分。</div></section><section class="panel spaced"><h2>学习记录与备份</h2><p class="subtle spaced">进度、错题和成绩存放在当前浏览器。清除浏览器数据会丢失记录；不同设备之间可通过导出、导入迁移。</p><div class="btn-row spaced">'+btn(icon('download')+'导出学习记录','export-data','secondary')+btn(icon('upload')+'导入学习记录','import-data','secondary')+'</div><input id="import-file" class="file-input" type="file" accept=".json,application/json">'+(ui.pendingImport?'<div class="notice warning">已读入备份：'+esc(ui.pendingImport.profile.name)+'，包含 '+ui.pendingImport.history.length+' 次练习。导入后会替换当前浏览器的学习记录。</div><div class="btn-row">'+btn('确认导入这份备份','confirm-import')+btn('取消','cancel-import','secondary')+'</div>':'')+'</section></div><section class="panel"><span class="coverage-status">教材导学 · 第 1 至 81 页</span><h2>'+BOOK.title+'</h2><p class="subtle">'+BOOK.edition+'</p><div class="notice">'+esc(BOOK.coverage)+'</div><h3>现在可以学什么？</h3><ul class="cover-list"><li>✓ 81 页逐页导学，含 50 页单元内容和 31 页拓展、复习与附录。</li><li>✓ 10 个单元主题，共 '+ALL_WORDS.length+' 个核心与拓展词。</li><li>✓ '+UNITS.reduce((n,u)=>n+u.grammar.length,0)+' 个句型讲解，配中文例句和朗读。</li><li>✓ 听写、听力、选择、填空、排序与原创阅读题。</li><li>✓ 3 次阶段复习、综合测评、错题复习和学习报告。</li></ul><h3>要对齐“教材全部内容”，还需核对</h3><ul class="cover-list">'+BOOK.pending.map(item=>'<li>○ '+esc(item)+'</li>').join('')+'</ul><p class="subtle">拿到孩子使用的教材目录、单词表及相关页面后，可逐项校对和补齐。这里的讲解、例句和题目是自主编写的学习材料。</p><h3 class="spaced">目录参考来源</h3>'+BOOK.sources.map(s=>'<a class="source-link" href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a>').join('')+'<p class="tiny muted spaced">情境进阶练习参考怀化地区四年级公开题型原创编写，本校历年卷难度待核对。<br>课程数据版本：'+BOOK.version+'<br>无需填写孩子的真实姓名、学校或联系方式。当前没有账号或云端同步功能。</p></section></div>';
 }
 function render(){
-  stopMovie();
+  stopFlight();stopMovie();
   let content;
   const parts=route.split('/');
   const adventurePage=adventure?.page(parts);
   const trailPage=classroom?.page(parts)??roleStage?.page(parts)??trail?.page(parts);
   const animationPage=animationChallenge?.page(parts);
-  const enhanced=moviePage(parts)??animationPage??trailPage??discovery?.page(parts)??adventurePage;
+  const enhanced=flightPage(parts)??moviePage(parts)??animationPage??trailPage??discovery?.page(parts)??adventurePage;
   if(enhanced!==undefined&&enhanced!==null)content=enhanced;
   else if(parts[0]==='overview')content=home();
   else if(parts[0]==='units')content=unitsPage();
@@ -318,10 +319,13 @@ function render(){
   if(discovery&&trailPage==null)content=discovery.enhance(content,route==='overview'?'home':route);
   if(route==='report'&&roleStage)content=classroom.report()+roleStage.report()+(Object.keys(state.trail.units).length?trail.report():'')+content;
   if(route==='practice')content+='<section class="panel trail-report"><h2>单元加练</h2><p>可以再练一轮猜词、拼词或情景语法。</p>'+goBtn('选一项加练','drills/'+state.lastUnit,'secondary')+'</section>';
-  if(parts[0]==='home'||parts[0]==='trail')content=content.replace('<div class="trail-legend">',movieEntry()+animationEntry()+'<div class="trail-legend">');
+  if(parts[0]==='home'||parts[0]==='trail')content=content.replace('<div class="trail-legend">',flightEntry()+movieEntry()+animationEntry()+'<div class="trail-legend">');
   if(['practice','adventure','drills'].includes(parts[0]))content=animationEntry()+content;
   if(['unit','learn','class'].includes(parts[0]))content=movieEntry(parts[1])+content;
+  if(['challenge','practice','adventure'].includes(parts[0]))content=flightEntry()+content;
+  if(['unit','learn'].includes(parts[0]))content=flightEntry(parts[1])+content;
   app.innerHTML=shell(content);
+  if(parts[0]==='flight')mountFlight(parts[1],speak,cancelSpeech);
   if(parts[0]==='movies')mountMovie(parts[1],cancelSpeech);
   adventure?.renderNudge();
   document.title=(navs.find(n=>n[0]===sectionKey())?.[2]||'家长设置')+' · 小芽英语';
@@ -337,6 +341,7 @@ function saveRead(unitId,type){
   const value=state.units[unitId] ||= {};value[type]=true;save();
 }
 function readInstructions(){
+  if(route.split('/')[0]==='flight'){document.querySelector('[data-sky=cancel]')?.click();speak('看飞机上的英文。点麦克风，看到请读，就大声读出来。读对十个词就能通关。',0.9,'zh-CN');return}
   if(sectionKey()==='movies')document.querySelector('.film-screen audio')?.pause();
   const key=sectionKey();
   const text={
@@ -353,6 +358,7 @@ function readInstructions(){
 }
 app.addEventListener('click',event=>{
   const el=event.target.closest('button');if(!el||el.disabled)return;
+  if(el.dataset.sky)return;
   if(el.dataset.go){go(el.dataset.go);return;}
   const action=el.dataset.action;
   const unit=unitById(ui.unit);
