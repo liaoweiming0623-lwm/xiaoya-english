@@ -131,7 +131,7 @@ function runPage(){
  '<div class="paper"><div class="meta"><b>'+topicById[q.topic].title+'</b><span>第 '+(i+1)+' / '+s.items.length+' 题</span></div><progress max="'+s.items.length+'" value="'+(i+1)+'"></progress><h2>'+q.text+'</h2>'+diagram(q.diagram)+
  '<form id="answer">'+input+'<p id="message" role="status"></p>'+
  (locked?'<div class="tip '+(correct(q,answer)?'ok':'miss')+'"><b>'+(correct(q,answer)?'答对了':'再看一步，答案是 '+full(q))+'</b><p>'+q.solution+'</p></div>':!exam&&s.hint?'<div class="tip">'+q.hint+'</div>':'')+
- '<div class="row">'+(exam&&i>0?button('prev','上一题','secondary','type="button"'):'')+'<button class="primary">'+(exam?(last?'检查并交卷':'下一题　→'):locked?(last?'看练习结果':'下一题　→'):'核对答案')+'</button>'+
+ '<div class="row">'+(exam&&i>0?button('prev','上一题','secondary','type="button"'):'')+'<button class="primary">'+(exam?(last?'交卷看成绩':'下一题　→'):locked?(last?'看练习结果':'下一题　→'):'核对答案')+'</button>'+
  (!exam&&!locked?button('hint','给我一点提示','secondary','type="button"'):'')+'</div></form></div>';
 }
 function finish(){
